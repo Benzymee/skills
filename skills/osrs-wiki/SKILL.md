@@ -3,7 +3,7 @@ name: osrs-wiki
 description: Look up Old School RuneScape game facts in a full offline copy of the OSRS Wiki (36,733 articles, wikitext, SQLite full-text search) or the hosted search API when no local copy exists. Use for quest requirements and walkthroughs, item and monster stats, drop tables, shops, prices, training and money-making methods, diaries, clues, minigames, release dates and update history.
 tags: [osrs, runescape, wiki, search, sqlite, reference]
 category: reference
-version: 1.0.0
+version: 1.1.0
 author: Benzymee
 homepage: https://github.com/Benzymee/Offline-OSRS-WIKI-RAG
 ---
@@ -17,7 +17,7 @@ Two sources, same corpus:
 | Source | Use when | What you get |
 | --- | --- | --- |
 | Local SQLite (`OSRS-Wiki/osrs_wiki.db`) | Normal case | Instant, offline, full wikitext including infobox numbers and drop tables |
-| Hosted API (`https://benzymescripts.xyz`) | No local database, or the article is missing locally | Cleaned article text and search snippets |
+| Hosted API (`https://benzymescripts.xyz/v1`) | No local database, or the article is missing locally | Cleaned article text and search snippets, served from the archive stored on the VPS |
 
 ## 1. Check the local database first
 
@@ -52,7 +52,7 @@ GET https://benzymescripts.xyz/v1/search?q=runite+bar
 GET https://benzymescripts.xyz/v1/page?slug=Runite_bar
 ```
 
-The tool probes `/v1/health` on `benzymescripts.xyz` first and falls back to the older Cloudflare worker (`osrs-wiki.benzymeshcwge.site`) when the route is missing, so `remote` keeps working either way. Pin one base with the `OSRS_WIKI_API` environment variable, and check both with `doctor`.
+The tool probes `/v1/health` on `benzymescripts.xyz` first and falls back to the older Cloudflare worker (`osrs-wiki.benzymeshcwge.site`) when the route is missing. The archive behind `benzymescripts.xyz` is the same one this skill reads locally: `/opt/osrs-wiki/docs` on server1, served by `osrs-wiki-api.service` on 127.0.0.1:8799 and proxied at `/v1/`. Pin one base with the `OSRS_WIKI_API` environment variable, and check both with `doctor`.
 
 `/v1/search` returns `title`, `slug`, `url`, `matched` (`title` or `text`), `snippet` and `took_ms`; the first call of the day can take 1-2 s while the index warms. Slugs are the article title with spaces replaced by underscores. The readable site is https://benzymee.github.io/Offline-OSRS-WIKI-RAG/.
 
