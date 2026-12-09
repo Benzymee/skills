@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benzymee's skill catalogue</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f6f3; --fg: #1d1c1a; --muted: #6b6862; --card: #fff; --line: #e2dfd8;
+    --accent: #6b4fd8; --code: #f0eee9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16151a; --fg: #eae8e4; --muted: #a4a0a8; --card: #1e1d23; --line: #2e2c35;
+      --accent: #a995ff; --code: #26242c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px 64px; }
+  header h1 { margin: 0 0 6px; font-size: 1.75rem; letter-spacing: -0.02em; }
+  header p { margin: 0 0 22px; color: var(--muted); }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  input[type=search] { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font: inherit;
+    color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+  input[type=search]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; cursor: pointer; }
+  .chip[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  #count { color: var(--muted); font-size: 0.85rem; }
+  .grid { display: grid; gap: 14px; margin-top: 16px; }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  article h2 { margin: 0 0 2px; font-size: 1.05rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .meta { color: var(--muted); font-size: 0.78rem; margin-bottom: 10px; }
+  article p { margin: 0 0 12px; font-size: 0.92rem; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag { background: var(--code); color: var(--muted); border-radius: 6px; padding: 2px 7px; font-size: 0.75rem; }
+  .cmd { display: flex; gap: 8px; align-items: center; background: var(--code);
+    border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem; overflow-x: auto; }
+  .cmd code { flex: 1; white-space: nowrap; }
+  .cmd button { font: inherit; font-size: 0.72rem; padding: 3px 9px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+  .empty { color: var(--muted); padding: 26px 0; }
+  footer { margin-top: 34px; color: var(--muted); font-size: 0.8rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Skill catalogue</h1>
+    <p>OpenCode skills from <a href="https://github.com/Benzymee/skills">Benzymee/skills</a>.
+       Install one with <code>install.ps1 install &lt;name&gt;</code>.</p>
+  </header>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search name, description, tag…" aria-label="Search skills">
+    <button class="chip" id="all" aria-pressed="true">All</button>
+    <span id="count"></span>
+  </div>
+  <div class="controls" id="tags"></div>
+  <div class="grid" id="grid"></div>
+  <footer>Generated 2026-12-09 by <code>scripts/build-catalogue.mjs</code>.</footer>
+</div>
+<script id="catalogue" type="application/json">{"name":"Benzymee skills","repo":"https://github.com/Benzymee/skills","generatedAt":"2026-12-09","skills":[{"name":"microbot-script-gui","description":"Build or change the settings GUI of a Microbot Hub plugin - RuneLite @Config interfaces (@ConfigGroup, @ConfigSection, @ConfigItem, @Range, @Alpha, @Units) that render the client's native settings screen, plus in-client PluginPanel controls and OverlayPanel status HUDs. Use when adding, renaming or reorganising a script's options, when a setting does not reach the running script, or when a plugin needs a side panel or on-screen status.","tags":["osrs","runelite","microbot","java","plugin-gui"],"category":"development","version":"1.0.0","author":"Benzymee","homepage":"","path":"skills/microbot-script-gui","sizeKB":13,"lines":242,"resources":[]},{"name":"osrs-wiki","description":"Look up Old School RuneScape game facts in a full offline copy of the OSRS Wiki (36,733 articles, wikitext, SQLite full-text search) or the hosted search API when no local copy exists. Use for quest requirements and walkthroughs, item and monster stats, drop tables, shops, prices, training and money-making methods, diaries, clues, minigames, release dates and update history.","tags":["osrs","runescape","wiki","search","sqlite","reference"],"category":"reference","version":"1.0.0","author":"Benzymee","homepage":"https://github.com/Benzymee/Offline-OSRS-WIKI-RAG","path":"skills/osrs-wiki","sizeKB":14,"lines":75,"resources":["scripts/osrs_wiki.py"]}]}</script>
+<script>
+  const catalogue = JSON.parse(document.getElementById("catalogue").textContent);
+  const grid = document.getElementById("grid");
+  const countEl = document.getElementById("count");
+  const q = document.getElementById("q");
+  const allBtn = document.getElementById("all");
+  const tagBar = document.getElementById("tags");
+  let activeTag = null;
+
+  const tags = [...new Set(catalogue.skills.flatMap((s) => s.tags))].sort();
+  for (const tag of tags) {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = tag;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      activeTag = activeTag === tag ? null : tag;
+      [...tagBar.children].forEach((c) => c.setAttribute("aria-pressed", String(c === b && activeTag === tag)));
+      allBtn.setAttribute("aria-pressed", String(!activeTag));
+      render();
+    };
+    tagBar.append(b);
+  }
+  allBtn.onclick = () => {
+    activeTag = null;
+    [...tagBar.children].forEach((c) => c.setAttribute("aria-pressed", "false"));
+    allBtn.setAttribute("aria-pressed", "true");
+    render();
+  };
+  q.oninput = render;
+
+  function render() {
+    const needle = q.value.trim().toLowerCase();
+    const shown = catalogue.skills.filter((s) => {
+      if (activeTag && !s.tags.includes(activeTag)) return false;
+      if (!needle) return true;
+      return (s.name + " " + s.description + " " + s.tags.join(" ") + " " + s.category).toLowerCase().includes(needle);
+    });
+    countEl.textContent = shown.length + " of " + catalogue.skills.length;
+    grid.replaceChildren(...shown.map(card));
+    if (!shown.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Nothing matches that search.";
+      grid.append(p);
+    }
+  }
+
+  function card(s) {
+    const el = document.createElement("article");
+    const h = document.createElement("h2");
+    h.textContent = s.name;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = [s.category, "v" + s.version, s.sizeKB + " KB", s.resources.length + " resource file(s)"]
+      .filter(Boolean).join(" · ");
+    const p = document.createElement("p");
+    p.textContent = s.description;
+    const tagBox = document.createElement("div");
+    tagBox.className = "tags";
+    for (const t of s.tags) {
+      const span = document.createElement("span");
+      span.className = "tag";
+      span.textContent = t;
+      tagBox.append(span);
+    }
+    const cmd = document.createElement("div");
+    cmd.className = "cmd";
+    const code = document.createElement("code");
+    code.textContent = "./install.ps1 install " + s.name;
+    const copy = document.createElement("button");
+    copy.textContent = "copy";
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText("./install.ps1 install " + s.name); copy.textContent = "copied"; }
+      catch { copy.textContent = "select it"; }
+      setTimeout(() => (copy.textContent = "copy"), 1500);
+    };
+    cmd.append(code, copy);
+    el.append(h, meta, p, tagBox, cmd);
+    return el;
+  }
+  render();
+</script>
+</body>
+</html>
