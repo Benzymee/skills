@@ -14,6 +14,8 @@ OpenCode skills I use for Old School RuneScape work, plus the tooling that keeps
 
 ## Install
 
+Browse the catalogue at **https://benzymee.github.io/skills/** (search, filter by tag, copy the install command), or open `index.html` locally.
+
 Windows, from a clone of this repository:
 
 ```powershell
